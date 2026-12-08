@@ -1,0 +1,22 @@
+services:
+  figaro:
+    image: nginx:alpine
+    restart: unless-stopped
+    tty: true
+    expose:
+      - "80"
+    networks:
+      - traefik
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=traefik_webgateway"
+      - "traefik.http.routers.figaro.rule=Host(`figaro.localhost`)"
+      - "traefik.http.routers.figaro.entrypoints=web"
+      - "traefik.http.services.figaro.loadbalancer.server.port=80"
+    volumes:
+      - ./index.html:/usr/share/nginx/html/index.html
+  
+networks:
+  traefik:
+    external: true
+    name: traefik_webgateway
